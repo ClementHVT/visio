@@ -22,18 +22,12 @@ pub fn draw<B: Backend>(f: &mut Frame<B>, table_state: &mut TableState, categori
         return;
     }
 
-
     // create layout
     let chunks = Layout::default()
         .direction(Direction::Vertical)
         .margin(1)
-        .constraints([Constraint::Length(3), Constraint::Min(0), Constraint::Length(3)].as_ref())
+        .constraints([Constraint::Min(0),Constraint::Length(3), Constraint::Length(3)].as_ref())
         .split(f.size());
-
-    // create header
-    let header_text = format!("Press 'q' to quit");
-    let header_paragraph = Paragraph::new(header_text)
-        .block(Block::default().title("Header").borders(Borders::ALL));
 
     // create table rows
     let rows: Vec<Row> = categories
@@ -57,13 +51,19 @@ pub fn draw<B: Backend>(f: &mut Frame<B>, table_state: &mut TableState, categori
         .widths(&[Constraint::Percentage(100)]);
 
     // create footer
-    let footer_text = format!("API Response Time: {}ms", response_time.as_millis());
-    let footer_paragraph = Paragraph::new(footer_text)
+    let infos_text = format!("Use Up/Down to navigate, 'q' or Esc to quit.");
+    let stats_text = format!("API Response Time: {}ms", response_time.as_millis());
+
+    let infos_paragraph = Paragraph::new(infos_text)
+        .style(Style::default().fg(Color::DarkGray))
+        .block(Block::default().title("Infos").borders(Borders::ALL));
+
+    let stats_paragraph = Paragraph::new(stats_text)
         .style(Style::default().fg(Color::DarkGray))
         .block(Block::default().title("Stats").borders(Borders::ALL));
 
     // display widgets
-    f.render_widget(header_paragraph, chunks[0]);
-    f.render_stateful_widget(table, chunks[1], table_state);
-    f.render_widget(footer_paragraph, chunks[2]);
+    f.render_stateful_widget(table, chunks[0], table_state);
+    f.render_widget(infos_paragraph, chunks[1]);
+    f.render_widget(stats_paragraph, chunks[2]);
 }
