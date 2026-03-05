@@ -22,6 +22,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // fetch data
     let api_data = fetch_categories(&api_client).await?;
     let categories = api_data.result;
+    let response_time = api_data.response_time;
 
     // setup terminal
     enable_raw_mode()?;
@@ -34,7 +35,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     table_state.select(Some(0));
 
     loop {
-        terminal.draw(|f| view::view::draw(f, &mut table_state, &categories))?;
+        terminal.draw(|f| view::view::draw(f, &mut table_state, &categories, response_time))?;
 
         if event::poll(Duration::from_millis(100))? {
             if let Event::Key(key) = event::read()? {
