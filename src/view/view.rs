@@ -10,6 +10,19 @@ use crate::api::categories::categories::Category;
 
 // render the ui components
 pub fn draw<B: Backend>(f: &mut Frame<B>, table_state: &mut TableState, categories: &[Category], response_time: Duration) {
+
+    let size = f.size();
+
+    // check terminal size
+    if size.width < 40 || size.height < 20 {
+        let warning = Paragraph::new("Terminal too small! Please resize.")
+            .style(Style::default().fg(Color::Red))
+            .block(Block::default().borders(Borders::ALL).title("Warning"));
+        f.render_widget(warning, size);
+        return;
+    }
+
+
     // create layout
     let chunks = Layout::default()
         .direction(Direction::Vertical)
