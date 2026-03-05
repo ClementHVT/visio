@@ -10,7 +10,7 @@ use crate::api::categories::categories::Category;
 
 // render the ui components
 pub fn draw<B: Backend>(f: &mut Frame<B>, table_state: &mut TableState, categories: &[Category], response_time: Duration) {
-
+    const VERSION: &str = env!("CARGO_PKG_VERSION");
     let size = f.size();
 
     // check terminal size
@@ -47,7 +47,7 @@ pub fn draw<B: Backend>(f: &mut Frame<B>, table_state: &mut TableState, categori
         )
         .highlight_style(Style::default().bg(Color::Yellow).fg(Color::Black))
         .highlight_symbol(">> ")
-        .block(Block::default().title("visio by ClementHVT").borders(Borders::ALL))
+        .block(Block::default().title(format!("visio by ClementHVT - v{}", VERSION)).borders(Borders::ALL))
         .widths(&[Constraint::Percentage(100)]);
 
     // create footer
