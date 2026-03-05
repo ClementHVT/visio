@@ -1,5 +1,5 @@
 // main.rs
-mod data;
+mod api;
 mod view;
 
 use crossterm::{
@@ -10,15 +10,18 @@ use crossterm::{
 use std::{io, time::Duration};
 use tui::{backend::CrosstermBackend, widgets::TableState, Terminal};
 
-// import our modules
-use crate::data::categories::fetch_categories;
+// Updated imports
+use crate::api::api::ApiClient;
+use crate::api::categories::categories::fetch_categories;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    // create client
+    let api_client = ApiClient::new();
+
     // fetch data
-    let api_data = fetch_categories().await?;
+    let api_data = fetch_categories(&api_client).await?;
     let categories = api_data.result;
-    let total = api_data.total;
 
     // setup terminal
     enable_raw_mode()?;
@@ -27,15 +30,12 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let backend = CrosstermBackend::new(stdout);
     let mut terminal = Terminal::new(backend)?;
 
-    // create table state
     let mut table_state = TableState::default();
     table_state.select(Some(0));
 
     loop {
-        // display that
-        terminal.draw(|f| view::view::draw(f, &mut table_state, &categories, total))?;
+        terminal.draw(|f| view::view::draw(f, &mut table_state, &categories))?;
 
-        // handle input
         if event::poll(Duration::from_millis(100))? {
             if let Event::Key(key) = event::read()? {
                 match key.code {

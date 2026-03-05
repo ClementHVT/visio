@@ -6,10 +6,10 @@ use tui::{
     widgets::{Block, Borders, Cell, Paragraph, Row, Table, TableState},
     Frame,
 };
-use crate::data::categories::Category;
+use crate::api::categories::categories::Category;
 
 // render the ui components
-pub fn draw<B: Backend>(f: &mut Frame<B>, table_state: &mut TableState, categories: &[Category], total: u32) {
+pub fn draw<B: Backend>(f: &mut Frame<B>, table_state: &mut TableState, categories: &[Category]) {
     // create layout
     let chunks = Layout::default()
         .direction(Direction::Vertical)
@@ -28,7 +28,6 @@ pub fn draw<B: Backend>(f: &mut Frame<B>, table_state: &mut TableState, categori
         .map(|cat| {
             Row::new(vec![
                 Cell::from(cat.name.as_str()),
-                Cell::from(cat.uri.as_str()),
             ])
         })
         .collect();
@@ -36,7 +35,7 @@ pub fn draw<B: Backend>(f: &mut Frame<B>, table_state: &mut TableState, categori
     // create table
     let table = Table::new(rows)
         .header(
-            Row::new(vec!["Name", "URI"])
+            Row::new(vec!["Name"])
                 .style(Style::default().fg(Color::Cyan)),
         )
         .highlight_style(Style::default().bg(Color::Yellow).fg(Color::Black))
