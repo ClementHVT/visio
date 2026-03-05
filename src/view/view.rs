@@ -1,6 +1,4 @@
 use std::time::Duration;
-
-// view.rs
 use tui::{
     backend::Backend,
     layout::{Constraint, Direction, Layout},
@@ -43,9 +41,9 @@ pub fn draw<B: Backend>(f: &mut Frame<B>, table_state: &mut TableState, categori
         .highlight_style(Style::default().bg(Color::Yellow).fg(Color::Black))
         .highlight_symbol(">> ")
         .block(Block::default().title("Output").borders(Borders::ALL))
-        .widths(&[Constraint::Percentage(25), Constraint::Percentage(70)]);
+        .widths(&[Constraint::Percentage(100)]);
 
-    //create footer
+    // create footer
     let footer_text = format!("API Response Time: {}ms", response_time.as_millis());
     let footer_paragraph = Paragraph::new(footer_text)
         .style(Style::default().fg(Color::DarkGray))

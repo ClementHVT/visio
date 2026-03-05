@@ -1,4 +1,3 @@
-// main.rs
 mod api;
 mod view;
 
@@ -10,7 +9,6 @@ use crossterm::{
 use std::{io, time::Duration};
 use tui::{backend::CrosstermBackend, widgets::TableState, Terminal};
 
-// Updated imports
 use crate::api::api::ApiClient;
 use crate::api::categories::categories::fetch_categories;
 
@@ -35,8 +33,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     table_state.select(Some(0));
 
     loop {
+        // draw terminal
         terminal.draw(|f| view::view::draw(f, &mut table_state, &categories, response_time))?;
 
+        // handle user input
         if event::poll(Duration::from_millis(100))? {
             if let Event::Key(key) = event::read()? {
                 match key.code {
