@@ -47,7 +47,7 @@ pub fn draw<B: Backend>(f: &mut Frame<B>, table_state: &mut TableState, categori
         )
         .highlight_style(Style::default().bg(Color::Yellow).fg(Color::Black))
         .highlight_symbol(">> ")
-        .block(Block::default().title("Output").borders(Borders::ALL))
+        .block(Block::default().title("visio by ClementHVT").borders(Borders::ALL))
         .widths(&[Constraint::Percentage(100)]);
 
     // create footer
