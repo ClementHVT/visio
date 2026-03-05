@@ -39,23 +39,25 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         // handle user input
         if event::poll(Duration::from_millis(100))? {
             if let Event::Key(key) = event::read()? {
-                match key.code {
-                    KeyCode::Up => {
-                        let i = match table_state.selected() {
-                            Some(i) => if i == 0 { categories.len() - 1 } else { i - 1 },
-                            None => 0,
-                        };
-                        table_state.select(Some(i));
+                if key.kind == event::KeyEventKind::Press {
+                    match key.code {
+                        KeyCode::Up => {
+                            let i = match table_state.selected() {
+                                Some(i) => if i == 0 { categories.len() - 1 } else { i - 1 },
+                                None => 0,
+                            };
+                            table_state.select(Some(i));
+                        }
+                        KeyCode::Down => {
+                            let i = match table_state.selected() {
+                                Some(i) => if i >= categories.len() - 1 { 0 } else { i + 1 },
+                                None => 0,
+                            };
+                            table_state.select(Some(i));
+                        }
+                        KeyCode::Char('q') | KeyCode::Esc => break,
+                        _ => {}
                     }
-                    KeyCode::Down => {
-                        let i = match table_state.selected() {
-                            Some(i) => if i >= categories.len() - 1 { 0 } else { i + 1 },
-                            None => 0,
-                        };
-                        table_state.select(Some(i));
-                    }
-                    KeyCode::Char('q') | KeyCode::Esc => break,
-                    _ => {}
                 }
             }
         }
