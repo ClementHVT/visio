@@ -18,7 +18,7 @@ pub fn draw<B: Backend>(f: &mut Frame<B>, table_state: &mut TableState, categori
         .split(f.size());
 
     // create header
-    let header_text = format!("Total: {} | Press 'q' to quit", total);
+    let header_text = format!("Press 'q' to quit");
     let header_paragraph = Paragraph::new(header_text)
         .block(Block::default().title("Header").borders(Borders::ALL));
 
