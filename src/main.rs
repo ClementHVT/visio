@@ -10,7 +10,7 @@ use tui::{
     backend::CrosstermBackend,
     layout::{Constraint, Direction, Layout},
     style::{Color, Style},
-    widgets::{Block, Borders, Cell, Paragraph, Row, Table},
+    widgets::{Block, Borders, Cell, Paragraph, Row, Table, TableState},
     Terminal,
 };
 
@@ -40,6 +40,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     
     let data: ApiResponse = response.json().await?;
     
+    // map data into structs
     let categories: Vec<Category> = data.result.into_iter().map(|category| Category {
         name: category.name,
         uri: category.uri,
@@ -53,6 +54,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     execute!(stdout, EnterAlternateScreen, EnableMouseCapture)?;
     let backend = CrosstermBackend::new(stdout);
     let mut terminal = Terminal::new(backend)?;
+
+    let mut table_state: TableState = TableState::default();
+
 
     loop {
         // draw ui
@@ -86,25 +90,52 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                     Row::new(vec!["Name", "URI"])
                         .style(Style::default().fg(Color::Cyan)),
                 )
+                .highlight_style(Style::default().bg(Color::Yellow).fg(Color::Black))
+                .highlight_symbol(">> ")
                 .block(Block::default().title("Output").borders(Borders::ALL))
-                .widths(&[Constraint::Percentage(30), Constraint::Percentage(70)]);
+                .widths(&[Constraint::Percentage(25), Constraint::Percentage(70)]);
 
             // display widgets
             f.render_widget(header_paragraph, chunks[0]);
-            f.render_widget(table, chunks[1]);
+            f.render_stateful_widget(table, chunks[1], &mut table_state);
         })?;
 
         // handle input
         if event::poll(Duration::from_millis(100))? {
             if let Event::Key(key) = event::read()? {
                 match key.code {
+                    KeyCode::Up => {
+                        let i = match table_state.selected() {
+                            Some(i) => {
+                                if i == 0 {
+                                    categories.len() - 1
+                                } else {
+                                    i - 1
+                                }
+                            }
+                            None => 0,
+                        };
+                        table_state.select(Some(i));
+                    }
+                    KeyCode::Down => {
+                        let i = match table_state.selected() {
+                            Some(i) => {
+                                if i >= categories.len() - 1 {
+                                    0
+                                } else {
+                                    i + 1
+                                }
+                            }
+                            None => 0,
+                        };
+                        table_state.select(Some(i));
+                    }
                     KeyCode::Char('q') | KeyCode::Esc => break,
                     _ => {}
                 }
             }
         }
     }
-
     // restore terminal
     disable_raw_mode()?;
     execute!(
