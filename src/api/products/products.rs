@@ -16,7 +16,7 @@ pub struct ApiResponse {
     pub response_time: Duration,
 }
 
-#[instrument(skip(api), fields(url = %format!("{}/categories/*product*", api.base_url)))]
+#[instrument(skip(api), fields(url = %url))]
 pub async fn fetch_products(api: &ApiClient, url: &String) -> Result<ApiResponse, Box<dyn std::error::Error>> {
     // start timer
     let start = Instant::now();
