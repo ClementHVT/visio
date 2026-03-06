@@ -5,7 +5,6 @@ use tracing::{instrument};
 #[derive(Deserialize, Clone, Debug)]
 pub struct Category {
     pub name: String,
-    // not used for now
     pub uri: String,
 }
 

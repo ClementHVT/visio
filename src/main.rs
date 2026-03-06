@@ -10,7 +10,8 @@ use std::{io, time::Duration};
 use tui::{backend::CrosstermBackend, widgets::TableState, Terminal};
 
 use crate::api::api::ApiClient;
-use crate::api::categories::categories::fetch_categories;
+use crate::api::{categories::categories::fetch_categories, products::products::fetch_products};
+
 use crate::view::view::AppScreen;
 
 #[tokio::main]
@@ -18,10 +19,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // create client
     let api_client = ApiClient::new();
 
-    // fetch data
-    let api_data = fetch_categories(&api_client).await?;
-    let categories = api_data.result;
-    let response_time = api_data.response_time;
+    let mut categories = Vec::new();
+    let mut products = Vec::new();
+    let mut response_time = Duration::from_millis(0);
 
     // setup terminal
     enable_raw_mode()?;
@@ -43,6 +43,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 &current_screen,
                 &mut table_state,
                 &categories,
+                &products,
                 response_time,
             )
         })?;
@@ -54,7 +55,22 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                     match (&current_screen, key.code) {
                         (_, KeyCode::Char('q') | KeyCode::Esc) => break,
                         (AppScreen::Home, KeyCode::Enter) => {
+                            let api_data = fetch_categories(&api_client).await?;
+                            categories = api_data.result;
+                            response_time = api_data.response_time;
+                            
+                            table_state.select(Some(0));
                             current_screen = AppScreen::Categories;
+                        }
+                        (AppScreen::Categories, KeyCode::Enter) => {
+                            if let Some(selected_index) = table_state.selected() {
+                                let category = &categories[selected_index];
+                                let api_data = fetch_products(&api_client, &category.uri).await?;
+                                products = api_data.result;
+                                response_time = api_data.response_time;
+                                current_screen = AppScreen::Products;
+                                table_state.select(Some(0));
+                            }
                         }
                         (AppScreen::Categories, KeyCode::Up) => {
                             let i = match table_state.selected() {
@@ -81,6 +97,35 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                                 None => 0,
                             };
                             table_state.select(Some(i));
+                        }
+                        (AppScreen::Products, KeyCode::Up) => {
+                            let i = match table_state.selected() {
+                                Some(i) => {
+                                    if i == 0 {
+                                        products.len() - 1
+                                    } else {
+                                        i - 1
+                                    }
+                                }
+                                None => 0,
+                            };
+                            table_state.select(Some(i));
+                        }
+                        (AppScreen::Products, KeyCode::Down) => {
+                            let i = match table_state.selected() {
+                                Some(i) => {
+                                    if i >= products.len() - 1 {
+                                        0
+                                    } else {
+                                        i + 1
+                                    }
+                                }
+                                None => 0,
+                            };
+                            table_state.select(Some(i));
+                        }
+                        (AppScreen::Products, KeyCode::Backspace) => {
+                            current_screen = AppScreen::Categories;
                         }
                         (AppScreen::Categories, KeyCode::Backspace) => {
                             current_screen = AppScreen::Home;
