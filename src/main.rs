@@ -126,9 +126,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                         }
                         (AppScreen::Products, KeyCode::Backspace) => {
                             current_screen = AppScreen::Categories;
+                            table_state.select(Some(0));
                         }
                         (AppScreen::Categories, KeyCode::Backspace) => {
                             current_screen = AppScreen::Home;
+                            table_state.select(Some(0));
                         }
                         _ => {}
                     }
