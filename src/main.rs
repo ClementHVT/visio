@@ -1,26 +1,21 @@
 mod api;
 mod view;
+mod app;
 
 use crossterm::{
-    event::{self, DisableMouseCapture, EnableMouseCapture, Event, KeyCode},
+    event::{self, DisableMouseCapture, EnableMouseCapture, Event, KeyCode, KeyEventKind},
     execute,
     terminal::{disable_raw_mode, enable_raw_mode, EnterAlternateScreen, LeaveAlternateScreen},
 };
 use std::{io, time::Duration};
-use tui::{backend::CrosstermBackend, widgets::TableState, Terminal};
+use tui::{backend::CrosstermBackend, Terminal};
 
-use crate::api::api::ApiClient;
-use crate::api::categories::categories::fetch_categories;
+use crate::app::app::App;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    // create client
-    let api_client = ApiClient::new();
-
-    // fetch data
-    let api_data = fetch_categories(&api_client).await?;
-    let categories = api_data.result;
-    let response_time = api_data.response_time;
+    // create app state
+    let mut app = App::new();
 
     // setup terminal
     enable_raw_mode()?;
@@ -29,43 +24,45 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let backend = CrosstermBackend::new(stdout);
     let mut terminal = Terminal::new(backend)?;
 
-    let mut table_state = TableState::default();
-    table_state.select(Some(0));
-
     loop {
         // draw terminal
-        terminal.draw(|f| view::view::draw(f, &mut table_state, &categories, response_time))?;
+        terminal.draw(|f| {
+            view::view::draw(
+                f,
+                &app.current_screen,
+                &mut app.table_state,
+                &app.categories,
+                &app.products,
+                app.response_time,
+            )
+        })?;
 
         // handle user input
         if event::poll(Duration::from_millis(100))? {
             if let Event::Key(key) = event::read()? {
-                if key.kind == event::KeyEventKind::Press {
+                if key.kind == KeyEventKind::Press {
                     match key.code {
-                        KeyCode::Up => {
-                            let i = match table_state.selected() {
-                                Some(i) => if i == 0 { categories.len() - 1 } else { i - 1 },
-                                None => 0,
-                            };
-                            table_state.select(Some(i));
-                        }
-                        KeyCode::Down => {
-                            let i = match table_state.selected() {
-                                Some(i) => if i >= categories.len() - 1 { 0 } else { i + 1 },
-                                None => 0,
-                            };
-                            table_state.select(Some(i));
-                        }
-                        KeyCode::Char('q') | KeyCode::Esc => break,
+                        KeyCode::Char('q') | KeyCode::Esc => app.should_quit = true,
+                        KeyCode::Up => app.previous(),
+                        KeyCode::Down => app.next(),
+                        KeyCode::Backspace => app.go_back(),
+                        KeyCode::Enter => app.on_enter().await?,
                         _ => {}
                     }
                 }
             }
         }
+
+        if app.should_quit { break; }
     }
 
     // restore terminal
     disable_raw_mode()?;
-    execute!(terminal.backend_mut(), LeaveAlternateScreen, DisableMouseCapture)?;
+    execute!(
+        terminal.backend_mut(),
+        LeaveAlternateScreen,
+        DisableMouseCapture
+    )?;
     terminal.show_cursor()?;
 
     Ok(())
