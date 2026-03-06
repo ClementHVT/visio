@@ -1,14 +1,25 @@
 use std::time::Duration;
 use tui::{
     backend::Backend,
-    layout::{Constraint, Direction, Layout, Rect},
+    layout::{Alignment, Constraint, Direction, Layout, Rect},
     style::{Color, Style},
     widgets::{Block, Borders, Cell, Paragraph, Row, Table, TableState},
     Frame,
 };
 use crate::api::categories::categories::Category;
 
-pub fn draw<B: Backend>(f: &mut Frame<B>, table_state: &mut TableState, categories: &[Category], response_time: Duration) {
+pub enum AppScreen {
+    Home,
+    Categories,
+}
+
+pub fn draw<B: Backend>(
+    f: &mut Frame<B>,
+    current_screen: &AppScreen,
+    table_state: &mut TableState,
+    categories: &[Category],
+    response_time: Duration,
+) {
     let size = f.size();
 
     // check terminal size
@@ -19,6 +30,39 @@ pub fn draw<B: Backend>(f: &mut Frame<B>, table_state: &mut TableState, categori
         f.render_widget(warning, size);
         return;
     }
+
+    match current_screen {
+        AppScreen::Home => draw_home(f),
+        AppScreen::Categories => draw_categories_screen(f, table_state, categories, response_time),
+    }
+}
+
+pub fn draw_home<B: Backend>(f: &mut Frame<B>) {
+    let area = f.size();
+    let welcome_block = Paragraph::new("Welcome to Visio!\n\nPress [Enter] to view categories.\nPress [q] to quit.")
+        .alignment(Alignment::Center)
+        .style(Style::default().fg(Color::Cyan))
+        .block(Block::default().borders(Borders::ALL));
+    
+    let chunks = Layout::default()
+        .direction(Direction::Vertical)
+        .constraints([
+            Constraint::Percentage(20),
+            Constraint::Percentage(60),
+            Constraint::Percentage(20),
+        ])
+        .split(area);
+
+    f.render_widget(welcome_block, chunks[1]);
+}
+
+pub fn draw_categories_screen<B: Backend>(
+    f: &mut Frame<B>, 
+    table_state: &mut TableState, 
+    categories: &[Category], 
+    response_time: Duration
+) {
+    let size = f.size();
 
     // main layout
     let chunks = Layout::default()
@@ -43,8 +87,8 @@ fn draw_table<B: Backend>(f: &mut Frame<B>, area: Rect, state: &mut TableState, 
         })
         .collect();
 
-        // create table
-        let table = Table::new(rows)
+    // create table
+    let table = Table::new(rows)
         .header(
             Row::new(vec!["Name"])
                 .style(Style::default().fg(Color::Cyan)),
@@ -58,7 +102,7 @@ fn draw_table<B: Backend>(f: &mut Frame<B>, area: Rect, state: &mut TableState, 
 }
 
 fn draw_footer<B: Backend>(f: &mut Frame<B>, area: Rect, response_time: Duration) {
-    // Split the footer area into two rows
+    // split the footer area into two rows
     let chunks = Layout::default()
         .direction(Direction::Vertical)
         .constraints([
@@ -67,7 +111,8 @@ fn draw_footer<B: Backend>(f: &mut Frame<B>, area: Rect, response_time: Duration
         ].as_ref())
         .split(area);
 
-    let infos_text = "Use Up/Down to navigate, 'q' or Esc to quit.";
+    // create footer
+    let infos_text = "Use [Up]/[Down] to navigate, [Backspace] to go back, 'q' or [Esc] to quit.";
     let stats_text = format!("API Response Time: {}ms", response_time.as_millis());
 
     let infos_paragraph = Paragraph::new(infos_text)
@@ -78,6 +123,7 @@ fn draw_footer<B: Backend>(f: &mut Frame<B>, area: Rect, response_time: Duration
         .style(Style::default().fg(Color::DarkGray))
         .block(Block::default().title("Stats").borders(Borders::ALL));
 
+    // display widgets
     f.render_widget(infos_paragraph, chunks[0]);
     f.render_widget(stats_paragraph, chunks[1]);
 }

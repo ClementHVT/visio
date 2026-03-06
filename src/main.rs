@@ -11,6 +11,7 @@ use tui::{backend::CrosstermBackend, widgets::TableState, Terminal};
 
 use crate::api::api::ApiClient;
 use crate::api::categories::categories::fetch_categories;
+use crate::view::view::AppScreen;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -29,33 +30,61 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let backend = CrosstermBackend::new(stdout);
     let mut terminal = Terminal::new(backend)?;
 
+    let mut current_screen = AppScreen::Home;
+
     let mut table_state = TableState::default();
     table_state.select(Some(0));
 
     loop {
         // draw terminal
-        terminal.draw(|f| view::view::draw(f, &mut table_state, &categories, response_time))?;
+        terminal.draw(|f| {
+            view::view::draw(
+                f,
+                &current_screen,
+                &mut table_state,
+                &categories,
+                response_time,
+            )
+        })?;
 
         // handle user input
         if event::poll(Duration::from_millis(100))? {
             if let Event::Key(key) = event::read()? {
                 if key.kind == event::KeyEventKind::Press {
-                    match key.code {
-                        KeyCode::Up => {
+                    match (&current_screen, key.code) {
+                        (_, KeyCode::Char('q') | KeyCode::Esc) => break,
+                        (AppScreen::Home, KeyCode::Enter) => {
+                            current_screen = AppScreen::Categories;
+                        }
+                        (AppScreen::Categories, KeyCode::Up) => {
                             let i = match table_state.selected() {
-                                Some(i) => if i == 0 { categories.len() - 1 } else { i - 1 },
+                                Some(i) => {
+                                    if i == 0 {
+                                        categories.len() - 1
+                                    } else {
+                                        i - 1
+                                    }
+                                }
                                 None => 0,
                             };
                             table_state.select(Some(i));
                         }
-                        KeyCode::Down => {
+                        (AppScreen::Categories, KeyCode::Down) => {
                             let i = match table_state.selected() {
-                                Some(i) => if i >= categories.len() - 1 { 0 } else { i + 1 },
+                                Some(i) => {
+                                    if i >= categories.len() - 1 {
+                                        0
+                                    } else {
+                                        i + 1
+                                    }
+                                }
                                 None => 0,
                             };
                             table_state.select(Some(i));
                         }
-                        KeyCode::Char('q') | KeyCode::Esc => break,
+                        (AppScreen::Categories, KeyCode::Backspace) => {
+                            current_screen = AppScreen::Home;
+                        }
                         _ => {}
                     }
                 }
@@ -65,7 +94,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     // restore terminal
     disable_raw_mode()?;
-    execute!(terminal.backend_mut(), LeaveAlternateScreen, DisableMouseCapture)?;
+    execute!(
+        terminal.backend_mut(),
+        LeaveAlternateScreen,
+        DisableMouseCapture
+    )?;
     terminal.show_cursor()?;
 
     Ok(())
