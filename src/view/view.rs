@@ -6,7 +6,7 @@ use tui::{
     widgets::{Block, Borders, Cell, Paragraph, Row, Table, TableState},
     Frame,
 };
-use crate::api::{categories::categories::Category, products::products::Product};
+use crate::api::{categories::categories::Category, products_categories::products_categories::ProductCategory};
 
 pub enum AppScreen {
     Home,
@@ -16,7 +16,7 @@ pub enum AppScreen {
 
 enum TableData<'a> {
     Categories(&'a [Category]),
-    Products(&'a [Product]),
+    Products(&'a [ProductCategory]),
 }
 
 pub fn draw<B: Backend>(
@@ -24,7 +24,7 @@ pub fn draw<B: Backend>(
     current_screen: &AppScreen,
     table_state: &mut TableState,
     categories: &[Category],
-    products: &[Product],
+    products: &[ProductCategory],
     response_time: Duration,
 ) {
     let size = f.size();
@@ -87,7 +87,7 @@ pub fn draw_categories_screen<B: Backend>(
 pub fn draw_products_screen<B: Backend>(
     f: &mut Frame<B>, 
     table_state: &mut TableState, 
-    products: &[Product], 
+    products: &[ProductCategory], 
     response_time: Duration
 ) {
     let chunks = Layout::default()

@@ -3,7 +3,7 @@ use tui::widgets::TableState;
 use crate::api::api::ApiClient;
 use crate::api::{
     categories::categories::{fetch_categories, Category}, 
-    products::products::{fetch_products, Product}
+    products_categories::products_categories::{fetch_products_categories, ProductCategory}
 };
 use crate::view::view::AppScreen;
 
@@ -13,7 +13,7 @@ pub struct App {
     pub current_screen: AppScreen,
     pub table_state: TableState,
     pub categories: Vec<Category>,
-    pub products: Vec<Product>,
+    pub products_categories: Vec<ProductCategory>,
     pub response_time: Duration,
     pub should_quit: bool,
 }
@@ -28,7 +28,7 @@ impl App {
             current_screen: AppScreen::Home,
             table_state,
             categories: Vec::new(),
-            products: Vec::new(),
+            products_categories: Vec::new(),
             response_time: Duration::from_millis(0),
             should_quit: false,
         }
@@ -38,7 +38,7 @@ impl App {
     pub fn next(&mut self) {
         let content_len = match self.current_screen {
             AppScreen::Categories => self.categories.len(),
-            AppScreen::Products => self.products.len(),
+            AppScreen::Products => self.products_categories.len(),
             _ => return,
         };
 
@@ -55,7 +55,7 @@ impl App {
     pub fn previous(&mut self) {
         let content_len = match self.current_screen {
             AppScreen::Categories => self.categories.len(),
-            AppScreen::Products => self.products.len(),
+            AppScreen::Products => self.products_categories.len(),
             _ => return,
         };
 
@@ -91,8 +91,8 @@ impl App {
             AppScreen::Categories => {
                 if let Some(selected_index) = self.table_state.selected() {
                     let category = &self.categories[selected_index];
-                    let api_data = fetch_products(&self.api_client, &category.uri).await?;
-                    self.products = api_data.result;
+                    let api_data = fetch_products_categories(&self.api_client, &category.uri).await?;
+                    self.products_categories = api_data.result;
                     self.response_time = api_data.response_time;
                     self.current_screen = AppScreen::Products;
                     self.table_state.select(Some(0));

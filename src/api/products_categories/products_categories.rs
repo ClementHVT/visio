@@ -3,7 +3,7 @@ use crate::api::api::ApiClient;
 use std::time::{Duration, Instant};
 use tracing::{instrument};
 #[derive(Deserialize, Clone, Debug)]
-pub struct Product {
+pub struct ProductCategory {
     pub label: String,
     // not used for now
     pub uri: String,
@@ -11,13 +11,13 @@ pub struct Product {
 
 #[derive(Deserialize, Debug)]
 pub struct ApiResponse {
-    pub result: Vec<Product>,
+    pub result: Vec<ProductCategory>,
     #[serde(skip)] 
     pub response_time: Duration,
 }
 
 #[instrument(skip(api), fields(url = %url))]
-pub async fn fetch_products(api: &ApiClient, url: &String) -> Result<ApiResponse, Box<dyn std::error::Error>> {
+pub async fn fetch_products_categories(api: &ApiClient, url: &String) -> Result<ApiResponse, Box<dyn std::error::Error>> {
     // start timer
     let start = Instant::now();
     
