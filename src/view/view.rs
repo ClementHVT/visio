@@ -1,10 +1,10 @@
 use std::time::Duration;
 use tui::{
-    backend::Backend,
-    layout::{Alignment, Constraint, Direction, Layout, Rect},
-    style::{Color, Style},
-    widgets::{Block, Borders, Cell, Paragraph, Row, Table, TableState},
-    Frame,
+    Frame, 
+    backend::Backend, 
+    layout::{Alignment, Constraint, Direction, Layout, Rect}, 
+    style::{Color, Modifier, Style}, 
+    widgets::{Block, Borders, Cell, Paragraph, Row, Table, TableState}
 };
 use crate::api::{categories::categories::Category, product::product::Product, products_categories::{products_categories::ProductCategory}};
 
@@ -110,23 +110,67 @@ pub fn draw_product_categories_screen<B: Backend>(
 fn draw_product_screen<B: Backend>(
     f: &mut Frame<B>,
     product: &Product, 
-     response_time: Duration) {
-    let product_info = format!("Product Name: {}", product.label);
-    let product_paragraph = Paragraph::new(product_info)
-        .style(Style::default().fg(Color::Green))
-        .block(Block::default().title("Product Details - visio by ClementHVT").borders(Borders::ALL));
-    
+    response_time: Duration
+) {
     let chunks = Layout::default()
         .direction(Direction::Vertical)
         .margin(1)
         .constraints([
-            Constraint::Min(0),   
+            Constraint::Length(3), 
+            Constraint::Min(0),    
             Constraint::Length(6),
         ].as_ref())
         .split(f.size());
 
+    let main_content_area = Layout::default()
+        .direction(Direction::Horizontal)
+        .constraints([
+            Constraint::Percentage(60), // take 60% of full width starting left
+            Constraint::Min(0),        
+        ])
+        .split(chunks[1])[0];
+
+
+    // header 
+    let product_info = format!("Product Name: {}", product.label);
+    let product_paragraph = Paragraph::new(product_info)
+        .style(Style::default().fg(Color::Green))
+        .block(Block::default().title("Product Details - visio by ClementHVT").borders(Borders::ALL));
     f.render_widget(product_paragraph, chunks[0]);
-    draw_footer(f, chunks[1], response_time);
+
+    // table of releases
+    let header_cells = ["Release", "Release Date", "Maintained"]
+        .iter()
+        .map(|h| Cell::from(*h).style(Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD)));
+    
+    let header = Row::new(header_cells)
+        .style(Style::default().bg(Color::Black))
+        .height(1)
+        .bottom_margin(1);
+
+    let rows = product.releases.iter().map(|release| {
+        let maintained_str = if release.is_maintained { "Yes" } else { "No" };
+        let color = if release.is_maintained { Color::White } else { Color::DarkGray };
+        
+        Row::new(vec![
+            Cell::from(release.label.clone()),
+            Cell::from(release.release_date.clone()),
+            Cell::from(maintained_str),
+        ]).style(Style::default().fg(color))
+    });
+
+    let table = Table::new(rows)
+        .header(header)
+        .block(Block::default().borders(Borders::ALL).title("Releases"))
+        .widths(&[
+            Constraint::Percentage(40),
+            Constraint::Percentage(35),
+            Constraint::Percentage(25),
+        ]);
+
+    f.render_widget(table, main_content_area);
+
+    draw_footer(f, chunks[2], response_time);
 }
 
 fn draw_table<B: Backend>(f: &mut Frame<B>, area: Rect, state: &mut TableState, data: TableData) {

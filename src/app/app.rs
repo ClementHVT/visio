@@ -31,7 +31,11 @@ impl App {
             table_state,
             categories: Vec::new(),
             products_categories: Vec::new(),
-            product: Product { label: "".to_string() },
+            product: Product {
+                label: String::new(),
+                category: String::new(),
+                releases: Vec::new(),
+            },
             response_time: Duration::from_millis(0),
             should_quit: false,
         }

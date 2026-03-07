@@ -2,9 +2,20 @@ use serde::Deserialize;
 use crate::api::api::ApiClient;
 use std::time::{Duration, Instant};
 use tracing::{instrument};
+
+#[derive(Deserialize, Clone, Debug)]
+#[serde(rename_all = "camelCase")]
+pub struct Release {
+    pub label: String,
+    pub release_date: String,
+    pub is_maintained: bool,
+}
+
 #[derive(Deserialize, Clone, Debug)]
 pub struct Product {
     pub label: String,
+    pub category: String,
+    pub releases: Vec<Release>,
 }
 
 #[derive(Deserialize, Debug)]
