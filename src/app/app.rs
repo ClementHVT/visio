@@ -3,7 +3,8 @@ use tui::widgets::TableState;
 use crate::api::api::ApiClient;
 use crate::api::{
     categories::categories::{fetch_categories, Category}, 
-    products_categories::products_categories::{fetch_products_categories, ProductCategory}
+    products_categories::products_categories::{fetch_products_categories, ProductCategory},
+    product::product::{fetch_product, Product}
 };
 use crate::view::view::AppScreen;
 
@@ -14,6 +15,7 @@ pub struct App {
     pub table_state: TableState,
     pub categories: Vec<Category>,
     pub products_categories: Vec<ProductCategory>,
+    pub product: Product,
     pub response_time: Duration,
     pub should_quit: bool,
 }
@@ -29,6 +31,7 @@ impl App {
             table_state,
             categories: Vec::new(),
             products_categories: Vec::new(),
+            product: Product { label: "".to_string() },
             response_time: Duration::from_millis(0),
             should_quit: false,
         }
@@ -38,7 +41,8 @@ impl App {
     pub fn next(&mut self) {
         let content_len = match self.current_screen {
             AppScreen::Categories => self.categories.len(),
-            AppScreen::Products => self.products_categories.len(),
+            AppScreen::ProductsCategories => self.products_categories.len(),
+            AppScreen::Product => 1,
             _ => return,
         };
 
@@ -55,7 +59,8 @@ impl App {
     pub fn previous(&mut self) {
         let content_len = match self.current_screen {
             AppScreen::Categories => self.categories.len(),
-            AppScreen::Products => self.products_categories.len(),
+            AppScreen::ProductsCategories => self.products_categories.len(),
+            AppScreen::Product => 1,
             _ => return,
         };
 
@@ -71,9 +76,10 @@ impl App {
     // backwards movement
     pub fn go_back(&mut self) {
         self.current_screen = match self.current_screen {
-            AppScreen::Products => AppScreen::Categories,
+            AppScreen::ProductsCategories => AppScreen::Categories,
             AppScreen::Categories => AppScreen::Home,
             AppScreen::Home => AppScreen::Home,
+            AppScreen::Product => AppScreen::ProductsCategories,
         };
         self.table_state.select(Some(0));
     }
@@ -94,8 +100,17 @@ impl App {
                     let api_data = fetch_products_categories(&self.api_client, &category.uri).await?;
                     self.products_categories = api_data.result;
                     self.response_time = api_data.response_time;
-                    self.current_screen = AppScreen::Products;
+                    self.current_screen = AppScreen::ProductsCategories;
                     self.table_state.select(Some(0));
+                }
+            }
+            AppScreen::ProductsCategories => {
+                if let Some(selected_index) = self.table_state.selected() {
+                    let product_category = &self.products_categories[selected_index];
+                    let api_data = fetch_product(&self.api_client, &product_category.uri).await?;
+                    self.product = api_data.result;
+                    self.response_time = api_data.response_time;
+                    self.current_screen = AppScreen::Product;
                 }
             }
             _ => {}

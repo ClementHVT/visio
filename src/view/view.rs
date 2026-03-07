@@ -6,17 +6,19 @@ use tui::{
     widgets::{Block, Borders, Cell, Paragraph, Row, Table, TableState},
     Frame,
 };
-use crate::api::{categories::categories::Category, products_categories::products_categories::ProductCategory};
+use crate::api::{categories::categories::Category, product::product::Product, products_categories::{products_categories::ProductCategory}};
 
 pub enum AppScreen {
     Home,
     Categories,
-    Products,
+    ProductsCategories,
+    Product,
 }
 
 enum TableData<'a> {
     Categories(&'a [Category]),
-    Products(&'a [ProductCategory]),
+    ProductsCategories(&'a [ProductCategory]),
+    Product(&'a Product),
 }
 
 pub fn draw<B: Backend>(
@@ -25,6 +27,7 @@ pub fn draw<B: Backend>(
     table_state: &mut TableState,
     categories: &[Category],
     products: &[ProductCategory],
+    product: &Product,
     response_time: Duration,
 ) {
     let size = f.size();
@@ -41,7 +44,8 @@ pub fn draw<B: Backend>(
     match current_screen {
         AppScreen::Home => draw_home(f),
         AppScreen::Categories => draw_categories_screen(f, table_state, categories, response_time),
-        AppScreen::Products => draw_products_screen(f, table_state, products, response_time),
+        AppScreen::ProductsCategories => draw_product_categories_screen(f, table_state, products, response_time),
+        AppScreen::Product => draw_product_screen(f, product, response_time),
     }
 }
 
@@ -84,10 +88,10 @@ pub fn draw_categories_screen<B: Backend>(
     draw_footer(f, chunks[1], response_time);
 }
 
-pub fn draw_products_screen<B: Backend>(
+pub fn draw_product_categories_screen<B: Backend>(
     f: &mut Frame<B>, 
     table_state: &mut TableState, 
-    products: &[ProductCategory], 
+    products_categories: &[ProductCategory], 
     response_time: Duration
 ) {
     let chunks = Layout::default()
@@ -99,7 +103,29 @@ pub fn draw_products_screen<B: Backend>(
         ].as_ref())
         .split(f.size());
 
-    draw_table(f, chunks[0], table_state, TableData::Products(products));
+    draw_table(f, chunks[0], table_state, TableData::ProductsCategories(products_categories));
+    draw_footer(f, chunks[1], response_time);
+}
+
+fn draw_product_screen<B: Backend>(
+    f: &mut Frame<B>,
+    product: &Product, 
+     response_time: Duration) {
+    let product_info = format!("Product Name: {}", product.label);
+    let product_paragraph = Paragraph::new(product_info)
+        .style(Style::default().fg(Color::Green))
+        .block(Block::default().title("Product Details - visio by ClementHVT").borders(Borders::ALL));
+    
+    let chunks = Layout::default()
+        .direction(Direction::Vertical)
+        .margin(1)
+        .constraints([
+            Constraint::Min(0),   
+            Constraint::Length(6),
+        ].as_ref())
+        .split(f.size());
+
+    f.render_widget(product_paragraph, chunks[0]);
     draw_footer(f, chunks[1], response_time);
 }
 
@@ -112,12 +138,16 @@ fn draw_table<B: Backend>(f: &mut Frame<B>, area: Rect, state: &mut TableState, 
                 .collect();
             (r, "Categories")
         },
-        TableData::Products(products) => {
+        TableData::ProductsCategories(products) => {
             let r: Vec<Row> = products.iter()
                 .map(|prod| Row::new(vec![Cell::from(prod.label.as_str())]))
                 .collect();
             (r, "Products")
-        }
+        },
+        TableData::Product(product) => {
+            let r: Vec<Row> = vec![Row::new(vec![Cell::from(product.label.as_str())])];
+            (r, "Product Details")
+        },
     };
 
     // create table

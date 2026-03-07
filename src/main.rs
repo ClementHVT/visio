@@ -33,6 +33,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 &mut app.table_state,
                 &app.categories,
                 &app.products_categories,
+                &app.product,
                 app.response_time,
             )
         })?;
