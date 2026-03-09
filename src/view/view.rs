@@ -6,7 +6,7 @@ use tui::{
     style::{Color, Modifier, Style}, 
     widgets::{Block, Borders, Cell, Paragraph, Row, Table, TableState}
 };
-use crate::api::{categories::categories::Category, product::product::Product, products_categories::{products_categories::ProductCategory}};
+use crate::api::{Category, Product, ProductCategory};
 
 pub enum AppScreen {
     Home,

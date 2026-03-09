@@ -2,10 +2,11 @@ use std::time::Duration;
 use tui::widgets::TableState;
 use crate::api::api::ApiClient;
 use crate::api::{
-    categories::categories::{fetch_categories, Category}, 
-    products_categories::products_categories::{fetch_products_categories, ProductCategory},
-    product::product::{fetch_product, Product}
+    {fetch_categories, Category}, 
+    {fetch_products_categories, ProductCategory},
+    {fetch_product, Product}
 };
+
 use crate::view::view::AppScreen;
 
 // app state
