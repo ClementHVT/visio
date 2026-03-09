@@ -1,22 +1,24 @@
 use std::time::Duration;
 use tui::{
-    backend::Backend,
-    layout::{Alignment, Constraint, Direction, Layout, Rect},
-    style::{Color, Style},
-    widgets::{Block, Borders, Cell, Paragraph, Row, Table, TableState},
-    Frame,
+    Frame, 
+    backend::Backend, 
+    layout::{Alignment, Constraint, Direction, Layout, Rect}, 
+    style::{Color, Modifier, Style}, 
+    widgets::{Block, Borders, Cell, Paragraph, Row, Table, TableState}
 };
-use crate::api::{categories::categories::Category, products::products::Product};
+use crate::api::{Category, Product, ProductCategory};
 
 pub enum AppScreen {
     Home,
     Categories,
-    Products,
+    ProductsCategories,
+    Product,
 }
 
 enum TableData<'a> {
     Categories(&'a [Category]),
-    Products(&'a [Product]),
+    ProductsCategories(&'a [ProductCategory]),
+    Product(&'a Product),
 }
 
 pub fn draw<B: Backend>(
@@ -24,7 +26,8 @@ pub fn draw<B: Backend>(
     current_screen: &AppScreen,
     table_state: &mut TableState,
     categories: &[Category],
-    products: &[Product],
+    products: &[ProductCategory],
+    product: &Product,
     response_time: Duration,
 ) {
     let size = f.size();
@@ -41,7 +44,8 @@ pub fn draw<B: Backend>(
     match current_screen {
         AppScreen::Home => draw_home(f),
         AppScreen::Categories => draw_categories_screen(f, table_state, categories, response_time),
-        AppScreen::Products => draw_products_screen(f, table_state, products, response_time),
+        AppScreen::ProductsCategories => draw_product_categories_screen(f, table_state, products, response_time),
+        AppScreen::Product => draw_product_screen(f, product, response_time),
     }
 }
 
@@ -84,10 +88,10 @@ pub fn draw_categories_screen<B: Backend>(
     draw_footer(f, chunks[1], response_time);
 }
 
-pub fn draw_products_screen<B: Backend>(
+pub fn draw_product_categories_screen<B: Backend>(
     f: &mut Frame<B>, 
     table_state: &mut TableState, 
-    products: &[Product], 
+    products_categories: &[ProductCategory], 
     response_time: Duration
 ) {
     let chunks = Layout::default()
@@ -99,8 +103,74 @@ pub fn draw_products_screen<B: Backend>(
         ].as_ref())
         .split(f.size());
 
-    draw_table(f, chunks[0], table_state, TableData::Products(products));
+    draw_table(f, chunks[0], table_state, TableData::ProductsCategories(products_categories));
     draw_footer(f, chunks[1], response_time);
+}
+
+fn draw_product_screen<B: Backend>(
+    f: &mut Frame<B>,
+    product: &Product, 
+    response_time: Duration
+) {
+    let chunks = Layout::default()
+        .direction(Direction::Vertical)
+        .margin(1)
+        .constraints([
+            Constraint::Length(3), 
+            Constraint::Min(0),    
+            Constraint::Length(6),
+        ].as_ref())
+        .split(f.size());
+
+    let main_content_area = Layout::default()
+        .direction(Direction::Horizontal)
+        .constraints([
+            Constraint::Percentage(60), // take 60% of full width starting left
+            Constraint::Min(0),        
+        ])
+        .split(chunks[1])[0];
+
+
+    // header 
+    let product_info = format!("Product Name: {}", product.label);
+    let product_paragraph = Paragraph::new(product_info)
+        .style(Style::default().fg(Color::Green))
+        .block(Block::default().title("Product Details - visio by ClementHVT").borders(Borders::ALL));
+    f.render_widget(product_paragraph, chunks[0]);
+
+    // table of releases
+    let header_cells = ["Release", "Release Date", "Maintained"]
+        .iter()
+        .map(|h| Cell::from(*h).style(Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD)));
+    
+    let header = Row::new(header_cells)
+        .style(Style::default().bg(Color::Black))
+        .height(1)
+        .bottom_margin(1);
+
+    let rows = product.releases.iter().map(|release| {
+        let maintained_str = if release.is_maintained { "Yes" } else { "No" };
+        let color = if release.is_maintained { Color::White } else { Color::DarkGray };
+        
+        Row::new(vec![
+            Cell::from(release.label.clone()),
+            Cell::from(release.release_date.clone()),
+            Cell::from(maintained_str),
+        ]).style(Style::default().fg(color))
+    });
+
+    let table = Table::new(rows)
+        .header(header)
+        .block(Block::default().borders(Borders::ALL).title("Releases"))
+        .widths(&[
+            Constraint::Percentage(40),
+            Constraint::Percentage(35),
+            Constraint::Percentage(25),
+        ]);
+
+    f.render_widget(table, main_content_area);
+
+    draw_footer(f, chunks[2], response_time);
 }
 
 fn draw_table<B: Backend>(f: &mut Frame<B>, area: Rect, state: &mut TableState, data: TableData) {
@@ -112,12 +182,16 @@ fn draw_table<B: Backend>(f: &mut Frame<B>, area: Rect, state: &mut TableState, 
                 .collect();
             (r, "Categories")
         },
-        TableData::Products(products) => {
+        TableData::ProductsCategories(products) => {
             let r: Vec<Row> = products.iter()
                 .map(|prod| Row::new(vec![Cell::from(prod.label.as_str())]))
                 .collect();
             (r, "Products")
-        }
+        },
+        TableData::Product(product) => {
+            let r: Vec<Row> = vec![Row::new(vec![Cell::from(product.label.as_str())])];
+            (r, "Product Details")
+        },
     };
 
     // create table
