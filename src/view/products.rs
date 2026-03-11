@@ -6,13 +6,13 @@ use tui::{
     style::{Color, Modifier, Style},
     widgets::{Block, Borders, Cell, Row, Table, TableState},
 };
-use crate::api::ProductCategory;
+use crate::api::Products;
 use super::footer::draw_footer;
 
-pub fn draw_product_categories_screen<B: Backend>(
+pub fn draw_products_screen<B: Backend>(
     f: &mut Frame<B>,
     table_state: &mut TableState,
-    products_categories: &[ProductCategory],
+    products: &[Products],
     response_time: Duration,
 ) {
     let chunks = Layout::default()
@@ -24,7 +24,7 @@ pub fn draw_product_categories_screen<B: Backend>(
         ].as_ref())
         .split(f.size());
 
-    draw_products_table(f, chunks[0], table_state, products_categories);
+    draw_products_table(f, chunks[0], table_state, products);
     draw_footer(f, chunks[1], response_time);
 }
 
@@ -32,7 +32,7 @@ fn draw_products_table<B: Backend>(
     f: &mut Frame<B>,
     area: Rect,
     state: &mut TableState,
-    products: &[ProductCategory],
+    products: &[Products],
 ) {
     let rows: Vec<Row> = products
         .iter()

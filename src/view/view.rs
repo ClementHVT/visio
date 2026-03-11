@@ -6,11 +6,11 @@ use tui::{
     widgets::{Block, Borders, Paragraph},
     widgets::TableState,
 };
-use crate::api::{Category, Product, ProductCategory};
+use crate::api::{Category, Product, Products};
 use super::{
     home::draw_home,
     categories::draw_categories_screen,
-    products::draw_product_categories_screen,
+    products::draw_products_screen,
     product::draw_product_screen,
 };
 
@@ -26,7 +26,7 @@ pub fn draw<B: Backend>(
     current_screen: &AppScreen,
     table_state: &mut TableState,
     categories: &[Category],
-    products: &[ProductCategory],
+    products: &[Products],
     product: &Product,
     response_time: Duration,
 ) {
@@ -43,7 +43,7 @@ pub fn draw<B: Backend>(
     match current_screen {
         AppScreen::Home => draw_home(f),
         AppScreen::Categories => draw_categories_screen(f, table_state, categories, response_time),
-        AppScreen::ProductsCategories => draw_product_categories_screen(f, table_state, products, response_time),
+        AppScreen::ProductsCategories => draw_products_screen(f, table_state, products, response_time),
         AppScreen::Product => draw_product_screen(f, product, response_time),
     }
 }

@@ -3,7 +3,7 @@ use tui::widgets::TableState;
 use crate::api::api::ApiClient;
 use crate::api::{
     {fetch_categories, Category}, 
-    {fetch_products_categories, ProductCategory},
+    {fetch_products, Products},
     {fetch_product, Product}
 };
 
@@ -15,7 +15,7 @@ pub struct App {
     pub current_screen: AppScreen,
     pub table_state: TableState,
     pub categories: Vec<Category>,
-    pub products_categories: Vec<ProductCategory>,
+    pub products: Vec<Products>,
     pub product: Product,
     pub response_time: Duration,
     pub should_quit: bool,
@@ -31,7 +31,7 @@ impl App {
             current_screen: AppScreen::Home,
             table_state,
             categories: Vec::new(),
-            products_categories: Vec::new(),
+            products: Vec::new(),
             product: Product {
                 label: String::new(),
                 category: String::new(),
@@ -46,7 +46,7 @@ impl App {
     pub fn next(&mut self) {
         let content_len = match self.current_screen {
             AppScreen::Categories => self.categories.len(),
-            AppScreen::ProductsCategories => self.products_categories.len(),
+            AppScreen::ProductsCategories => self.products.len(),
             AppScreen::Product => 1,
             _ => return,
         };
@@ -64,7 +64,7 @@ impl App {
     pub fn previous(&mut self) {
         let content_len = match self.current_screen {
             AppScreen::Categories => self.categories.len(),
-            AppScreen::ProductsCategories => self.products_categories.len(),
+            AppScreen::ProductsCategories => self.products.len(),
             AppScreen::Product => 1,
             _ => return,
         };
@@ -102,8 +102,8 @@ impl App {
             AppScreen::Categories => {
                 if let Some(selected_index) = self.table_state.selected() {
                     let category = &self.categories[selected_index];
-                    let api_data = fetch_products_categories(&self.api_client, &category.uri).await?;
-                    self.products_categories = api_data.result;
+                    let api_data = fetch_products(&self.api_client, &category.uri).await?;
+                    self.products = api_data.result;
                     self.response_time = api_data.response_time;
                     self.current_screen = AppScreen::ProductsCategories;
                     self.table_state.select(Some(0));
@@ -111,7 +111,7 @@ impl App {
             }
             AppScreen::ProductsCategories => {
                 if let Some(selected_index) = self.table_state.selected() {
-                    let product_category = &self.products_categories[selected_index];
+                    let product_category = &self.products[selected_index];
                     let api_data = fetch_product(&self.api_client, &product_category.uri).await?;
                     self.product = api_data.result;
                     self.response_time = api_data.response_time;
