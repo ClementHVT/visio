@@ -1,8 +1,8 @@
 pub mod categories;
 pub mod product;
-pub mod products_categories;
+pub mod products;
 pub mod api;
 
 pub use categories::{fetch_categories, Category};
 pub use product::{fetch_product, Product};
-pub use products_categories::{fetch_products_categories, ProductCategory};
+pub use products::{fetch_products, Products};

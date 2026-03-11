@@ -27,12 +27,12 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     loop {
         // draw terminal
         terminal.draw(|f| {
-            view::view::draw(
+            view::draw(
                 f,
                 &app.current_screen,
                 &mut app.table_state,
                 &app.categories,
-                &app.products_categories,
+                &app.products,
                 &app.product,
                 app.response_time,
             )
