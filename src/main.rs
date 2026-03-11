@@ -27,7 +27,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     loop {
         // draw terminal
         terminal.draw(|f| {
-            view::view::draw(
+            view::draw(
                 f,
                 &app.current_screen,
                 &mut app.table_state,

@@ -7,7 +7,7 @@ use crate::api::{
     {fetch_product, Product}
 };
 
-use crate::view::view::AppScreen;
+use crate::view::AppScreen;
 
 // app state
 pub struct App {
