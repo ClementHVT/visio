@@ -1,5 +1,10 @@
 # Visio
 
+## License
+
+This project is under GNU General Public License v3.0.
+Some of its components use public code under the MIT License
+
  ## Installation & Initialisation
 
 Install cargo : (default install)

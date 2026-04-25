@@ -12,3 +12,4 @@ serde = { version = "1.0.228", features = ["derive"] }
 tui = "0.19"
 crossterm = "0.29.0"
 tracing = "0.1.44"
+open = "5"

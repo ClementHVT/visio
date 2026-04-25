@@ -122,4 +122,8 @@ impl App {
         }
         Ok(())
     }
+
+    pub fn show_license(&mut self) {
+        open::that("https://github.com/endoflife-date/endoflife.date/blob/master/LICENSE");
+    }
 }

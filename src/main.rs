@@ -48,6 +48,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                         KeyCode::Down => app.next(),
                         KeyCode::Backspace => app.go_back(),
                         KeyCode::Enter => app.on_enter().await?,
+                        KeyCode::Char('l') => app.show_license(),
                         _ => {}
                     }
                 }

@@ -13,8 +13,8 @@ pub fn draw_home<B: Backend>(f: &mut Frame<B>) {
         .direction(Direction::Vertical)
         .constraints([
             Constraint::Percentage(20),
-            Constraint::Percentage(60),
-            Constraint::Percentage(20),
+            Constraint::Percentage(55),
+            Constraint::Percentage(25),
         ])
         .split(area);
 
@@ -23,5 +23,11 @@ pub fn draw_home<B: Backend>(f: &mut Frame<B>) {
         .style(Style::default().fg(Color::Cyan))
         .block(Block::default().borders(Borders::ALL));
 
+    let api_license_block = Paragraph::new("This app uses endoflife.date public API.\n\nPress [l] to view license at any point.")
+        .alignment(Alignment::Center)
+        .style(Style::default().fg(Color::Green))
+        .block(Block::default().borders(Borders::ALL));
+
     f.render_widget(welcome_block, chunks[1]);
+    f.render_widget(api_license_block, chunks[2]);
 }
